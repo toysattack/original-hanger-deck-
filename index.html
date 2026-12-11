@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="theme-color" content="#030711">
+
+<title>ORIGINAL HANGAR DECK V7 EVOLUTION</title>
+
+<style>
+
+:root{--deck:#00eaff;--deck-rgb:0,234,255;--intensity:.85;--panel:rgba(5,13,25,.94);--line:rgba(94,205,235,.25);--text:#e8f8ff;--muted:#7d9bac;--danger:#ff3b50;--amber:#ffbd36}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;touch-action:manipulation}button,input{font:inherit}button{color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:2px solid var(--deck);outline-offset:2px}
+
+#app{position:relative;width:100%;height:100dvh;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 45% 45%,#10233a 0%,#07111f 43%,#02050b 100%)}
+
+#space{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+
+.scanlines{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.13;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.55) 4px)}
+
+.vignette{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.58) 100%)}
+
+.shell{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 248px;z-index:5}
+
+.main{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,2vw,24px);padding-bottom:max(14px,env(safe-area-inset-bottom));}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);padding:0 4px 12px;z-index:4}
+
+.brand{font-size:clamp(11px,1.3vw,15px);letter-spacing:.2em;font-weight:800;color:#dffaff}.brand span{color:var(--deck)}.top-meta{display:flex;gap:16px;align-items:center;font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#86b4c7;text-align:right}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#54ffb1;box-shadow:0 0 10px #54ffb1;margin-right:6px}
+
+.stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:1000px}
+
+.hud-corner{position:absolute;width:38px;height:38px;border-color:rgba(var(--deck-rgb),.45);border-style:solid;opacity:.8;z-index:3}.hud-corner.tl{top:14px;left:4px;border-width:1px 0 0 1px}.hud-corner.tr{top:14px;right:4px;border-width:1px 1px 0 0}.hud-corner.bl{bottom:14px;left:4px;border-width:0 0 1px 1px}.hud-corner.br{bottom:14px;right:4px;border-width:0 1px 1px 0}
+
+.lamp{position:absolute;top:18px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,183,51,.4);background:radial-gradient(circle,#684819 0%,#101018 68%);box-shadow:0 0 12px #000;z-index:4;overflow:hidden}.lamp.left{left:55px}.lamp.right{right:55px}.lamp:after{content:"";position:absolute;inset:-5px;background:conic-gradient(transparent 0 130deg,#ffce61 170deg,#fff 180deg,#ffce61 190deg,transparent 230deg);opacity:.4;animation:spin 2.3s linear infinite}.mode-warning .lamp{border-color:#ff394d;box-shadow:0 0 22px #f33}.mode-warning .lamp:after{background:conic-gradient(transparent 0 130deg,#ff354d 170deg,#fff 180deg,#ff354d 190deg,transparent 230deg);opacity:1;animation-duration:.65s}.mode-launch .lamp{border-color:var(--deck);box-shadow:0 0 22px var(--deck)}.mode-launch .lamp:after{background:conic-gradient(transparent 0 130deg,var(--deck) 170deg,#fff 180deg,var(--deck) 190deg,transparent 230deg);opacity:1;animation-duration:.38s}@keyframes spin{to{transform:rotate(360deg)}}
+
+.stage-readout{position:absolute;top:18px;left:50%;transform:translateX(-50%);font:10px ui-monospace,monospace;letter-spacing:.18em;color:#83a9ba;text-align:center;white-space:nowrap}.stage-readout b{color:var(--deck);font-weight:700}
+
+.hangar{position:relative;width:min(62vw,58vh,510px);aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(25deg) scale(.94);transition:transform .9s cubic-bezier(.2,.85,.2,1);filter:drop-shadow(0 22px 38px rgba(0,0,0,.5));}
+
+.mode-warning .hangar{transform:rotateX(17deg) translateY(-13px) scale(1.01)}.mode-launch .hangar{transform:rotateX(9deg) translateY(-28px) scale(1.08)}
+
+.deck-shadow{position:absolute;inset:8%;border-radius:50%;background:rgba(var(--deck-rgb),.12);filter:blur(32px);transform:translateY(25px)}
+
+.octagon{position:absolute;inset:0;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:linear-gradient(145deg,#1a2a3c,#080f1b 48%,#1a2637);border:2px solid var(--deck);box-shadow:inset 0 0 35px rgba(var(--deck-rgb),.16);}
+
+.octagon:before{content:"";position:absolute;inset:13px;clip-path:inherit;background:radial-gradient(circle at center,rgba(var(--deck-rgb),.12),rgba(4,10,18,.96) 68%),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 18px)}
+
+.octagon:after{content:"";position:absolute;inset:-8px;clip-path:inherit;border:2px solid rgba(var(--deck-rgb),.8);filter:drop-shadow(0 0 12px var(--deck));opacity:calc(var(--intensity)*.65);pointer-events:none}
+
+.deck-ring{position:absolute;inset:7%;border:1px solid rgba(var(--deck-rgb),.5);clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);}
+
+.deck-ring.inner{inset:18%;border-style:dashed;opacity:.55;animation:spin 45s linear infinite}
+
+.deck-label{position:absolute;left:50%;top:13%;transform:translateX(-50%);font:9px ui-monospace,monospace;letter-spacing:.28em;color:rgba(var(--deck-rgb),.8);white-space:nowrap}
+
+.rail{position:absolute;top:14%;bottom:14%;width:9px;border:1px solid rgba(190,220,245,.24);background:linear-gradient(90deg,#101b2a,#34465a,#0a1320);z-index:2;overflow:hidden}.rail.left{left:35%}.rail.right{right:35%}.rail:after{content:"";position:absolute;left:0;right:0;height:28%;top:100%;background:linear-gradient(0deg,transparent,var(--deck),#fff);opacity:0}.mode-warning .rail:after{opacity:.8;animation:rail 1.2s linear infinite}.mode-launch .rail:after{opacity:1;animation:rail .24s linear infinite}@keyframes rail{to{top:-30%}}
+
+.clamp{position:absolute;width:24%;height:12%;z-index:5;border:1px solid var(--deck);border-radius:4px;background:linear-gradient(180deg,#34465a,#111a28);box-shadow:0 0 12px rgba(var(--deck-rgb),.22);display:grid;place-items:center;transition:transform .65s cubic-bezier(.2,1.4,.4,1),opacity .3s}.clamp:after{content:"";width:65%;height:4px;border-radius:4px;background:var(--deck);box-shadow:0 0 8px var(--deck);opacity:var(--intensity)}.c1{top:23%;left:15%;transform:rotate(-45deg)}.c2{top:23%;right:15%;transform:rotate(45deg)}.c3{bottom:23%;left:15%;transform:rotate(45deg)}.c4{bottom:23%;right:15%;transform:rotate(-45deg)}.mode-warning .c1{transform:rotate(-45deg) translate(-9px,-9px)}.mode-warning .c2{transform:rotate(45deg) translate(9px,-9px)}.mode-warning .c3{transform:rotate(45deg) translate(-9px,9px)}.mode-warning .c4{transform:rotate(-45deg) translate(9px,9px)}.mode-launch .clamp{opacity:.35}.mode-launch .c1{transform:rotate(-45deg) translate(-28px,-28px)}.mode-launch .c2{transform:rotate(45deg) translate(28px,-28px)}.mode-launch .c3{transform:rotate(45deg) translate(-28px,28px)}.mode-launch .c4{transform:rotate(-45deg) translate(28px,28px)}
+
+.lift-core{position:absolute;inset:26%;z-index:3;display:flex;align-items:center;justify-content:center;transition:transform .9s cubic-bezier(.2,.85,.2,1)}.mode-warning .lift-core{transform:translateY(-20px)}.mode-launch .lift-core{transform:translateY(-36px)}.core-disc{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(var(--deck-rgb),.6);background:radial-gradient(circle,rgba(var(--deck-rgb),.13),rgba(5,12,22,.15) 62%,transparent 68%);box-shadow:0 0 26px rgba(var(--deck-rgb),.18),inset 0 0 25px rgba(var(--deck-rgb),.12)}.core-disc:before,.core-disc:after{content:"";position:absolute;inset:9%;border:1px dashed rgba(var(--deck-rgb),.55);border-radius:50%}.core-disc:after{inset:22%;border-style:solid;opacity:.55}.core-mark{position:relative;text-align:center;color:rgba(var(--deck-rgb),.8);font:700 11px ui-monospace,monospace;letter-spacing:.2em;text-shadow:0 0 12px var(--deck)}.core-mark small{display:block;margin-top:7px;font-size:8px;letter-spacing:.28em;color:#91b5c7}
+
+.cutin{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse,rgba(2,10,20,.48),rgba(2,6,13,.88));opacity:0;pointer-events:none;transform:scale(1.08);transition:opacity .25s,transform .4s}.cutin.active{opacity:1;transform:scale(1)}.cutin .eyebrow{font:11px ui-monospace,monospace;letter-spacing:.35em;color:var(--amber);margin-bottom:12px}.cutin .unit{font-size:clamp(23px,5vw,46px);font-weight:900;letter-spacing:.12em;text-shadow:0 0 20px var(--deck);max-width:90%;overflow-wrap:anywhere}.cutin .pilot{font:12px ui-monospace,monospace;letter-spacing:.2em;color:#b3d4e5;margin-top:12px}.cutin .launch-word{font-size:clamp(28px,6vw,56px);font-weight:900;letter-spacing:.3em;color:#fff;text-shadow:0 0 12px var(--deck),0 0 32px var(--deck);margin-top:18px}.cutin.active .launch-word{animation:launchFlash .65s ease-in-out infinite alternate}@keyframes launchFlash{to{opacity:.58;text-shadow:0 0 25px #fff,0 0 50px var(--deck)}}
+
+.warning-banner{position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:11;padding:9px 22px;border:1px solid #ff4053;background:rgba(100,0,10,.65);color:#fff;font:800 13px ui-monospace,monospace;letter-spacing:.24em;white-space:nowrap;opacity:0;pointer-events:none}.mode-warning .warning-banner{opacity:1;animation:blink .75s infinite alternate}@keyframes blink{to{opacity:.42}}
+
+.telemetry{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:clamp(10px,3vw,30px);z-index:4;font:9px ui-monospace,monospace;letter-spacing:.12em;color:#7697aa;white-space:nowrap}.telemetry b{color:var(--deck);font-weight:600}
+
+.subtitle{min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 14px;border:1px solid var(--line);background:rgba(3,10,19,.72);font-size:clamp(10px,1.2vw,13px);letter-spacing:.1em;color:#c5e6f2;z-index:4}.subtitle:before{content:"▶";font-size:9px;color:var(--deck);margin-right:10px}
+
+.panel{position:relative;z-index:8;background:var(--panel);border-left:1px solid rgba(var(--deck-rgb),.32);padding:18px 14px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:13px;overflow:auto;overscroll-behavior:contain;backdrop-filter:blur(12px)}.panel-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}.panel-head strong{font-size:11px;letter-spacing:.2em}.panel-head span{font:9px ui-monospace,monospace;color:var(--deck)}.group{border:1px solid var(--line);background:rgba(12,24,39,.56);padding:11px;border-radius:5px}.group-title{font:9px ui-monospace,monospace;letter-spacing:.18em;color:#82a8bb;margin-bottom:9px}.btn{width:100%;min-height:36px;border:1px solid rgba(113,169,205,.3);border-radius:4px;background:linear-gradient(180deg,rgba(29,48,70,.9),rgba(9,18,31,.96));font-size:10px;letter-spacing:.08em;text-align:center;padding:8px 6px;transition:.15s}.btn:active{transform:scale(.97)}.btn.primary{border-color:rgba(var(--deck-rgb),.65);color:#dffcff;box-shadow:inset 0 0 14px rgba(var(--deck-rgb),.08)}.btn.active{border-color:var(--deck);background:rgba(var(--deck-rgb),.17);box-shadow:0 0 12px rgba(var(--deck-rgb),.2)}.btn.warn.active{border-color:#ff4355;background:rgba(255,40,60,.18);box-shadow:0 0 12px rgba(255,40,60,.25)}.btn.launch.active{border-color:#ffc34b;background:rgba(255,180,30,.16)}.mode-buttons{display:grid;grid-template-columns:1fr;gap:6px}.sound-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}.field:last-child{margin-bottom:0}.field label{font-size:9px;color:#8eacbd;letter-spacing:.1em}.field input{width:100%;min-width:0;background:#050c16;border:1px solid rgba(119,176,207,.32);border-radius:3px;color:#effbff;padding:8px;font-size:12px;user-select:text;-webkit-user-select:text}.color-row{display:flex;gap:7px;justify-content:space-between}.swatch{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:var(--sw);box-shadow:0 0 9px var(--sw);padding:0}.swatch.selected{outline:2px solid white;outline-offset:3px}.range-row{display:flex;align-items:center;gap:8px}.range-row input{width:100%;accent-color:var(--deck)}.range-row output{font:10px ui-monospace,monospace;color:var(--deck);min-width:30px;text-align:right}.tiny-note{font-size:9px;line-height:1.5;color:#6f8b9c}.footer-status{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font:9px ui-monospace,monospace;color:#6f91a4;display:flex;justify-content:space-between}
+
+.modal{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,3,9,.86);backdrop-filter:blur(9px)}.modal-card{width:min(440px,100%);border:1px solid rgba(var(--deck-rgb),.55);background:linear-gradient(145deg,rgba(12,28,45,.98),rgba(3,9,18,.98));box-shadow:0 0 40px rgba(var(--deck-rgb),.12);padding:clamp(20px,5vw,34px);position:relative}.modal-card:before{content:"";position:absolute;left:0;top:0;width:60px;height:3px;background:var(--deck);box-shadow:0 0 14px var(--deck)}.modal-kicker{font:10px ui-monospace,monospace;letter-spacing:.3em;color:var(--deck)}.modal h1{font-size:clamp(22px,5vw,30px);letter-spacing:.12em;margin:12px 0 6px}.modal p{font-size:11px;line-height:1.7;color:#8eacbd;margin:0 0 22px}.modal .field{margin-bottom:13px}.modal .field input{padding:11px;font-size:14px}.start-btn{margin-top:8px;min-height:48px;font-weight:800;letter-spacing:.22em;font-size:12px}.hidden{display:none!important}
+
+.toast{position:absolute;z-index:60;left:50%;bottom:70px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:rgba(5,18,29,.95);border:1px solid var(--deck);padding:10px 16px;font:10px ui-monospace,monospace;letter-spacing:.12em;transition:.25s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.mode-warning .subtitle{border-color:rgba(255,55,70,.55);color:#ffdce0}.mode-launch .subtitle{border-color:rgba(var(--deck-rgb),.75);box-shadow:0 0 15px rgba(var(--deck-rgb),.12)}
+
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr) 112px}.main{padding:10px 8px 8px}.topbar{min-height:39px;padding-bottom:8px}.brand{font-size:10px;letter-spacing:.12em}.top-meta{font-size:8px;gap:6px}.panel{padding:12px 7px max(12px,env(safe-area-inset-bottom));gap:8px}.panel-head{display:block}.panel-head strong{display:block;font-size:9px}.panel-head span{font-size:8px}.group{padding:7px}.group-title{font-size:8px;letter-spacing:.08em;margin-bottom:7px}.btn{font-size:9px;min-height:34px;padding:6px 3px;letter-spacing:0}.sound-grid{grid-template-columns:1fr}.field label{font-size:8px}.field input{font-size:10px;padding:6px}.color-row{gap:3px;flex-wrap:wrap}.swatch{width:18px;height:18px}.stage-readout{top:12px;font-size:8px}.lamp{width:24px;height:24px;top:12px}.lamp.left{left:35px}.lamp.right{right:35px}.hangar{width:min(70vw,46vh,420px)}.telemetry{bottom:10px;font-size:7px;gap:8px}.subtitle{min-height:36px;font-size:9px;padding:6px}.hud-corner{width:24px;height:24px}.warning-banner{top:27%;font-size:10px;padding:7px 10px}.cutin .eyebrow{font-size:9px}.cutin .pilot{font-size:9px}}
+
+@media(max-height:560px) and (orientation:landscape){.main{padding-top:6px;padding-bottom:6px}.topbar{min-height:30px}.hangar{width:min(52vh,42vw,360px)}.telemetry{bottom:4px}.subtitle{min-height:30px}.panel{gap:6px;padding-top:7px}.group{padding:6px}}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="app" class="mode-standby">
+
+<canvas id="space" aria-hidden="true"></canvas><div class="vignette"></div><div class="scanlines"></div>
+
+<div class="shell">
+
+<main class="main">
+
+<header class="topbar"><div class="brand">ORIGINAL <span>HANGAR DECK</span> / V7 EVOLUTION</div><div class="top-meta"><span><i class="live-dot"></i>SYSTEM ONLINE</span><span id="clock">00:00:00</span></div></header>
+
+<section class="stage" aria-label="ハンガーデッキ">
+
+<div class="hud-corner tl"></div><div class="hud-corner tr"></div><div class="hud-corner bl"></div><div class="hud-corner br"></div><div class="lamp left"></div><div class="lamp right"></div>
+
+<div class="stage-readout">HANGAR BAY <b>07</b>　/　LIFT SYSTEM <b id="liftState">LOCKED</b></div>
+
+<div class="hangar" id="hangar"><div class="deck-shadow"></div><div class="octagon"></div><div class="deck-ring"></div><div class="deck-ring inner"></div><div class="deck-label">MAGNETIC CATAPULT / PLATFORM 07</div><div class="rail left"></div><div class="rail right"></div><div class="clamp c1"></div><div class="clamp c2"></div><div class="clamp c3"></div><div class="clamp c4"></div><div class="lift-core"><div class="core-disc"></div><div class="core-mark">H-07<small>POWERED LIFT</small></div></div></div>
+
+<div class="warning-banner">⚠　CAUTION　/　LAUNCH SEQUENCE　⚠</div>
+
+<div class="cutin" id="cutin"><div class="eyebrow">MOBILE SUIT / SORTIE AUTHORIZED</div><div class="unit" id="cutinUnit">UNIT NAME</div><div class="pilot" id="cutinPilot">PILOT NAME</div><div class="launch-word">出 動 ！</div></div>
+
+<div class="telemetry"><span>REACTOR <b id="reactor">STABLE</b></span><span>CLAMP <b id="clampState">ENGAGED</b></span><span>CATAPULT <b id="catapultState">IDLE</b></span></div>
+
+</section>
+
+<div class="subtitle" id="subtitle" aria-live="polite">格納庫システム起動。機体は待機状態です。</div>
+
+</main>
+
+<aside class="panel">
+
+<div class="panel-head"><strong>DECK CONTROL</strong><span>CONTROL / 07</span></div>
+
+<section class="group"><div class="group-title">01 / FLIGHT MODE</div><div class="mode-buttons"><button class="btn primary active" data-mode="standby">◉　STANDBY / 待機</button><button class="btn warn" data-mode="warning">⚠　WARNING / 警戒</button><button class="btn launch" data-mode="launch">➤　LAUNCH / 出撃</button></div></section>
+
+<section class="group"><div class="group-title">02 / UNIT DATA</div><button class="btn" id="editData">✎　出撃データを編集</button><div class="tiny-note" id="unitSummary" style="margin-top:8px">UNIT: UNASSIGNED<br>PILOT: UNASSIGNED</div></section>
+
+<section class="group"><div class="group-title">03 / SOUND EFFECT</div><div class="sound-grid"><button class="btn" data-sound="sortie">出動シーケンス</button><button class="btn" data-sound="vulcan">バルカン</button><button class="btn" data-sound="beam">ビーム砲</button><button class="btn" data-sound="saber">ビームサーベル</button></div></section>
+
+<section class="group"><div class="group-title">04 / BGM & VOICE</div><button class="btn" id="bgmBtn">♫　BGM：ON / OFF</button><button class="btn" id="voiceBtn" style="margin-top:6px">日本語管制音声：ON</button><div class="tiny-note" style="margin-top:7px">※最初のタップで音声機能を準備します。</div></section>
+
+<section class="group"><div class="group-title">05 / DECK LIGHT</div><div class="color-row"><button class="swatch selected" style="--sw:#00eaff" data-color="#00eaff" aria-label="シアン"></button><button class="swatch" style="--sw:#46ff9a" data-color="#46ff9a" aria-label="グリーン"></button><button class="swatch" style="--sw:#ffbd36" data-color="#ffbd36" aria-label="アンバー"></button><button class="swatch" style="--sw:#ff4b75" data-color="#ff4b75" aria-label="レッド"></button><button class="swatch" style="--sw:#b18aff" data-color="#b18aff" aria-label="バイオレット"></button></div><div class="range-row" style="margin-top:11px"><label for="intensity" class="tiny-note">INTENSITY</label><input id="intensity" type="range" min="10" max="100" value="85"><output id="intensityValue">85%</output></div></section>
+
+<div class="footer-status"><span>H-07 / V7E</span><span id="statusText">STANDBY</span></div>
+
+</aside>
+
+</div>
+
+<div class="modal" id="bootModal"><div class="modal-card"><div class="modal-kicker">HANGAR SYSTEM / INITIALIZATION</div><h1>DECK ONLINE</h1><p>出撃データを入力してください。入力内容はこの画面内で使用されます。</p><div class="field"><label for="codeInput">CALL SIGN / CODE NAME（数字3桁まで）</label><input id="codeInput" inputmode="numeric" maxlength="3" placeholder="007"></div><div class="field"><label for="unitInput">MOBILE SUIT / 機体名</label><input id="unitInput" maxlength="40" placeholder="例：オリジナル機体名"></div><div class="field"><label for="pilotInput">PILOT / パイロット名</label><input id="pilotInput" maxlength="30" placeholder="例：TOYS"></div><button class="btn primary start-btn" id="startBtn">デッキ起動 / START V7</button></div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+</div>
+
+<script>
+
+(()=>{'use strict';
+
+const $=id=>document.getElementById(id);const app=$('app');
+
+const state={mode:'standby',code:'007',unit:'UNASSIGNED',pilot:'UNASSIGNED',voice:true,bgm:false,color:'#00eaff',intensity:.85,audio:null,bgmNodes:[],toastTimer:null,launchTimer:null};
+
+const colors={'#00eaff':'0,234,255','#46ff9a':'70,255,154','#ffbd36':'255,189,54','#ff4b75':'255,75,117','#b18aff':'177,138,255'};
+
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),1900)}
+
+function setSubtitle(text){$('subtitle').textContent=text}
+
+function setMode(mode){if(!['standby','warning','launch'].includes(mode))return;clearTimeout(state.launchTimer);state.mode=mode;app.classList.remove('mode-standby','mode-warning','mode-launch');app.classList.add('mode-'+mode);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('statusText').textContent=mode.toUpperCase();
+
+if(mode==='standby'){$('liftState').textContent='LOCKED';$('reactor').textContent='STABLE';$('clampState').textContent='ENGAGED';$('catapultState').textContent='IDLE';$('cutin').classList.remove('active');setSubtitle('格納庫システム起動。機体は待機状態です。');say('格納庫管制。システムは正常。機体は待機してください。');startBgmIfNeeded()}
+
+if(mode==='warning'){$('liftState').textContent='ELEVATING';$('reactor').textContent='CHARGING';$('clampState').textContent='RELEASING';$('catapultState').textContent='CHARGING';$('cutin').classList.remove('active');setSubtitle('警告。リフト上昇。各種システム、出撃準備。');playWarning();say('警告。リフト上昇。各種システム、出撃準備。パイロットは搭乗状態を確認してください。')}
+
+if(mode==='launch'){$('liftState').textContent='LAUNCH';$('reactor').textContent='MAXIMUM';$('clampState').textContent='RELEASED';$('catapultState').textContent='FIRING';$('cutinUnit').textContent=state.code+'　'+state.unit;$('cutinPilot').textContent='PILOT : '+state.pilot;$('cutin').classList.add('active');setSubtitle('射出シーケンス開始。進路クリア。発進どうぞ！');playLaunch();say(state.code+'番機。'+state.unit+'。パイロット、'+state.pilot+'。出動！');state.launchTimer=setTimeout(()=>{$('cutin').classList.remove('active');setSubtitle('出撃完了。カタパルト管制、通常待機へ移行可能。')},4600)} }
+
+function ensureAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!state.audio)state.audio=new C();if(state.audio.state==='suspended')state.audio.resume().catch(()=>{});return state.audio}catch(e){return null}}
+
+function tone(freq,duration,type='sine',gain=.12,when=0,slide=null){const c=ensureAudio();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(1,slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.04)}catch(e){}}
+
+function noise(duration,gain=.12,filter=1000){const c=ensureAudio();if(!c)return;try{const n=Math.floor(c.sampleRate*duration),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=filter;g.gain.setValueAtTime(gain,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);src.connect(f);f.connect(g);g.connect(c.destination);src.start();src.stop(c.currentTime+duration)}catch(e){}}
+
+function playWarning(){tone(740,.22,'square',.07);tone(520,.22,'square',.07,.28);tone(740,.22,'square',.07,.56);noise(.55,.045,700)}
+
+function playLaunch(){noise(1.2,.18,1800);tone(90,1.1,'sawtooth',.16,0,850);tone(220,.7,'triangle',.08,.15,70);tone(880,.32,'sawtooth',.07,.3,120)}
+
+function playSound(kind){switch(kind){case'sortie':playWarning();setTimeout(playLaunch,650);break;case'vulcan':for(let i=0;i<7;i++){tone(1500,.055,'square',.045,i*.09,500)}break;case'beam':tone(1100,.55,'sawtooth',.12,0,90);tone(170,.35,'triangle',.09,.05,60);break;case'saber':tone(950,.45,'sawtooth',.1,0,300);tone(450,.35,'sawtooth',.07,.08,1400);noise(.22,.04,3000);break}}
+
+function say(text){if(!state.voice||!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))return;try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=.92;u.pitch=.9;u.volume=.9;const voices=window.speechSynthesis.getVoices();const ja=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ja'));if(ja)u.voice=ja;window.speechSynthesis.speak(u)}catch(e){}}
+
+function stopBgm(){state.bgmNodes.forEach(n=>{try{n.stop()}catch(e){}});state.bgmNodes=[];state.bgm=false;$('bgmBtn').classList.remove('active');$('bgmBtn').textContent='♫　BGM：ON / OFF'}
+
+function startBgmIfNeeded(){if(!state.bgm)return;startBgm()}
+
+function startBgm(){const c=ensureAudio();if(!c){toast('この環境ではBGMを再生できません');return}stopBgm();state.bgm=true;const master=c.createGain();master.gain.value=.035;master.connect(c.destination);const freqs=[55,82.4,110];freqs.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=i===0?.5:.22;o.connect(g);g.connect(master);o.start();state.bgmNodes.push(o,g)});const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.08;lg.gain.value=8;lfo.connect(lg);state.bgmNodes.push(lfo,lg);state.bgmNodes.push({stop:()=>{try{master.disconnect()}catch(e){}}});$('bgmBtn').classList.add('active');$('bgmBtn').textContent='♫　BGM：ON / OFF'}
+
+function toggleBgm(){if(state.bgm)stopBgm();else startBgm()}
+
+function applyColor(color){state.color=color;const rgb=colors[color]||'0,234,255';document.documentElement.style.setProperty('--deck',color);document.documentElement.style.setProperty('--deck-rgb',rgb);document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color))}
+
+function updateSummary(){$('unitSummary').innerHTML='CODE: '+escapeHtml(state.code)+'<br>UNIT: '+escapeHtml(state.unit)+'<br>PILOT: '+escapeHtml(state.pilot)}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function saveInputs(){const code=$('codeInput').value.replace(/\D/g,'').slice(0,3);state.code=code||'007';state.unit=$('unitInput').value.trim()||'UNASSIGNED';state.pilot=$('pilotInput').value.trim()||'UNASSIGNED';updateSummary()}
+
+$('startBtn').addEventListener('click',()=>{saveInputs();$('bootModal').classList.add('hidden');ensureAudio();setMode('standby');toast('HANGAR DECK ONLINE')});$('editData').addEventListener('click',()=>{$('codeInput').value=state.code;$('unitInput').value=state.unit==='UNASSIGNED'?'':state.unit;$('pilotInput').value=state.pilot==='UNASSIGNED'?'':state.pilot;$('bootModal').classList.remove('hidden')});$('codeInput').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,3)});
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{ensureAudio();setMode(b.dataset.mode)}));document.querySelectorAll('[data-sound]').forEach(b=>b.addEventListener('click',()=>{ensureAudio();playSound(b.dataset.sound);toast('SOUND / '+b.textContent.trim())}));document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>applyColor(b.dataset.color)));
+
+$('intensity').addEventListener('input',e=>{state.intensity=Number(e.target.value)/100;document.documentElement.style.setProperty('--intensity',state.intensity);$('intensityValue').value=e.target.value+'%'});
+
+$('bgmBtn').addEventListener('click',()=>{ensureAudio();toggleBgm()});$('voiceBtn').addEventListener('click',()=>{state.voice=!state.voice;$('voiceBtn').textContent='日本語管制音声：'+(state.voice?'ON':'OFF');$('voiceBtn').classList.toggle('active',state.voice);if(!state.voice&&'speechSynthesis'in window)window.speechSynthesis.cancel();toast('VOICE '+(state.voice?'ON':'OFF'))});
+
+// Starfield canvas: device-pixel-ratio aware and safe to resize on iOS Safari.
+
+const canvas=$('space'),ctx=canvas.getContext('2d');let stars=[],w=0,h=0,dpr=1;function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.max(65,Math.floor(w*h/6500))},()=>({x:Math.random()*w,y:Math.random()*h,z:.25+Math.random()*.9,r:.35+Math.random()*1.2,a:.25+Math.random()*.7,phase:Math.random()*6.28}))}function draw(t){if(!ctx)return;ctx.clearRect(0,0,w,h);const g=ctx.createRadialGradient(w*.48,h*.5,10,w*.48,h*.5,Math.max(w,h)*.72);g.addColorStop(0,'rgba(24,67,99,.22)');g.addColorStop(1,'rgba(1,4,10,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(const s of stars){const tw=.55+.45*Math.sin(t*.0008+s.phase);ctx.globalAlpha=s.a*tw;ctx.fillStyle='#b9eaff';ctx.beginPath();ctx.arc(s.x,s.y,s.r*s.z,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(draw)}
+
+try{resize();requestAnimationFrame(draw);window.addEventListener('resize',resize,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(resize,180),{passive:true})}catch(e){canvas.style.display='none'}
+
+function tick(){const d=new Date();$('clock').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':')}tick();setInterval(tick,1000);
+
+// Safari may return voices asynchronously; this is intentionally non-blocking.
+
+if('speechSynthesis'in window){try{window.speechSynthesis.getVoices();window.speechSynthesis.addEventListener?.('voiceschanged',()=>{})}catch(e){}}
+
+window.addEventListener('pagehide',()=>{try{if('speechSynthesis'in window)window.speechSynthesis.cancel();stopBgm()}catch(e){}});
+
+updateSummary();document.documentElement.style.setProperty('--intensity',state.intensity);
+
+})();
+
+</script>
+
+</body>
+
+</html>
